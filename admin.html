@@ -52,11 +52,33 @@ input:focus{outline:none;border-color:var(--ungu)}
 .riwayat-head{display:flex;align-items:center;justify-content:space-between;margin:2.2rem 0 .8rem}
 .riwayat-head h3{font-size:1.05rem;margin:0;color:#cfc4ef}
 section{margin-bottom:1rem}
-.section-title{font-size:1.05rem;color:#cfc4ef;margin:0 0 .7rem}
+.section-title{font-size:1.05rem;color:#cfc4ef;margin:0 0 .7rem;display:flex;align-items:center;gap:.5rem}
 ::selection{background:var(--ungu);color:#fff}
+
+/* --- tambahan interaktif --- */
+.floaties{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.floaties span{position:absolute;font-size:1.6rem;opacity:.16;animation:melayang 10s ease-in-out infinite}
+@keyframes melayang{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-22px) rotate(8deg)}}
+.wrap{position:relative;z-index:1}
+.lencana-jumlah{display:inline-flex;align-items:center;justify-content:center;min-width:1.5rem;height:1.5rem;padding:0 .4rem;background:var(--pink);color:#fff;border-radius:99px;font-size:.78rem;font-weight:800;margin-left:.4rem;animation:none}
+.lencana-jumlah.ada{animation:denyut 1.4s ease-in-out infinite}
+@keyframes denyut{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.tipe-ikon{animation:goyangIkon 2.6s ease-in-out infinite}
+@keyframes goyangIkon{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.item{animation:masukItem .4s cubic-bezier(.2,1.4,.4,1) both;transition:transform .15s,box-shadow .15s}
+.item:hover{transform:translateY(-2px);box-shadow:0 6px 0 rgba(0,0,0,.25)}
+@keyframes masukItem{from{opacity:0;transform:translateY(-10px) scale(.96)}to{opacity:1;transform:none}}
+.btn-ya,.btn-tidak{transition:transform .12s,box-shadow .12s}
+.btn-ya:active,.btn-tidak:active{transform:scale(.92)}
+#toastAdmin{position:fixed;left:50%;bottom:22px;transform:translate(-50%,120px);background:var(--ink);color:#fff;padding:.65rem 1.3rem;border-radius:99px;border:2px solid var(--garis);box-shadow:0 10px 25px rgba(0,0,0,.35);z-index:4000;font-weight:800;transition:transform .4s cubic-bezier(.2,1.5,.4,1)}
+#toastAdmin.show{transform:translate(-50%,0)}
+.confetti-admin{position:fixed;top:-20px;width:9px;height:13px;z-index:5000;pointer-events:none;animation:jatuhAdmin linear forwards}
+@keyframes jatuhAdmin{to{transform:translateY(105vh) rotate(680deg);opacity:.85}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
 </head>
 <body>
+<div class="floaties" aria-hidden="true"><span style="left:8%;top:14%">✨</span><span style="left:88%;top:10%;animation-delay:-3s">🔮</span><span style="left:15%;top:78%;animation-delay:-5s">👑</span><span style="left:80%;top:70%;animation-delay:-2s">🌙</span><span style="left:48%;top:4%;animation-delay:-6s">⭐</span></div>
 
 <!-- GERBANG PASSWORD -->
 <div class="gate" id="gate">
@@ -76,7 +98,7 @@ section{margin-bottom:1rem}
 <!-- DASHBOARD -->
 <div class="wrap" id="dash" style="display:none">
   <div class="top">
-    <h1 class="judul">👑 Panel Abaji</h1>
+    <h1 class="judul">👑 Panel Abaji<span class="lencana-jumlah" id="lencanaJumlah" style="display:none">0</span></h1>
     <div style="display:flex;align-items:center;gap:.6rem">
       <span class="chip"><span class="dot" id="dotKoneksi"></span><span id="txtKoneksi">menghubungkan…</span></span>
       <button class="btn btn-keluar" onclick="keluar()">Keluar</button>
@@ -94,6 +116,7 @@ section{margin-bottom:1rem}
   </div>
   <div class="daftar" id="listRiwayat"></div>
 </div>
+<div id="toastAdmin" role="status"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
@@ -179,23 +202,71 @@ function mulaiFirebase(){
   }
 }
 
+/* ---------- Suara, toast & confetti kecil ---------- */
+let sudahPernahRender=false;
+let idPendingSebelumnya=new Set();
+function bunyi(jenis){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    const preset={masuk:[660,880],setuju:[520,780,1040],tolak:[300,220]}[jenis]||[500];
+    o.type='sine';g.gain.value=.08;
+    let t=ctx.currentTime;
+    preset.forEach((f,i)=>{o.frequency.setValueAtTime(f,t+i*.09);});
+    g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+preset.length*.09+.25);
+    o.start(t);o.stop(t+preset.length*.09+.3);
+  }catch(e){/* abaikan kalau audio diblokir browser */}
+}
+function toastAdmin(msg){
+  const t=document.getElementById('toastAdmin');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._tOut);t._tOut=setTimeout(()=>t.classList.remove('show'),2400);
+}
+function confettiAdmin(){
+  const warna=['#ffd23f','#ff5fa2','#3ddbb0','#4cc9ff','#6a3df0'];
+  for(let i=0;i<16;i++){
+    const c=document.createElement('div');
+    c.className='confetti-admin';
+    c.style.left=Math.random()*100+'vw';
+    c.style.background=warna[i%warna.length];
+    c.style.animationDuration=(1+Math.random()*.9)+'s';
+    c.style.transform=`rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),2000);
+  }
+}
+
 function render(snap){
   const data=snap.val()||{};
   const semua=Object.entries(data).map(([id,v])=>({id,...v})).sort((a,b)=>b.waktu-a.waktu);
   const pending=semua.filter(r=>r.status==='pending');
   const riwayat=semua.filter(r=>r.status!=='pending');
 
+  // deteksi permintaan baru yang masuk sejak render terakhir → bunyikan notifikasi
+  const idSekarang=new Set(pending.map(r=>r.id));
+  if(sudahPernahRender){
+    const adaBaru=pending.some(r=>!idPendingSebelumnya.has(r.id));
+    if(adaBaru) bunyi('masuk');
+  }
+  idPendingSebelumnya=idSekarang;
+  sudahPernahRender=true;
+
   const listPending=document.getElementById('listPending');
-  listPending.innerHTML = pending.length ? pending.map(kartuPending).join('') :
+  listPending.innerHTML = pending.length ? pending.map((r,i)=>kartuPending(r,i)).join('') :
     '<div class="kosong">Belum ada permintaan baru 🌙</div>';
 
   const listRiwayat=document.getElementById('listRiwayat');
   listRiwayat.innerHTML = riwayat.length ? riwayat.slice(0,40).map(kartuRiwayat).join('') :
     '<div class="kosong">Riwayat masih kosong.</div>';
+
+  const lencana=document.getElementById('lencanaJumlah');
+  if(pending.length){lencana.style.display='inline-flex';lencana.textContent=pending.length;lencana.classList.add('ada');}
+  else{lencana.classList.remove('ada');lencana.style.display='none';}
 }
 
-function kartuPending(r){
-  return `<div class="item">
+function kartuPending(r,i){
+  return `<div class="item" style="animation-delay:${Math.min(i,6)*60}ms">
     <div class="tipe-ikon">${TIPE_IKON[r.type]||'❓'}</div>
     <div class="info"><div class="nama">${escA(r.nama)}</div>
       <div class="meta">${TIPE_LABEL[r.type]||r.type} · ${fmtWaktu(r.waktu)}</div></div>
@@ -218,7 +289,13 @@ function kartuRiwayat(r){
 }
 function escA(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
-function putuskan(id,status){ if(fbDb) fbDb.ref('requests/'+id+'/status').set(status); }
+function putuskan(id,status){
+  if(!fbDb)return;
+  fbDb.ref('requests/'+id+'/status').set(status).then(()=>{
+    if(status==='disetujui'){bunyi('setuju');confettiAdmin();toastAdmin('Disetujui ✅ blur di layar mereka langsung terbuka');}
+    else{bunyi('tolak');toastAdmin('Ditolak ❌');}
+  });
+}
 function hapusSatu(id){ if(fbDb) fbDb.ref('requests/'+id).remove(); }
 function hapusRiwayat(){
   if(!fbDb)return;

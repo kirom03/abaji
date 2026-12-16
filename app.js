@@ -61,16 +61,29 @@ function toggleSound() { SFX.toggle(); }
 
 /* ---------- Kunci blur & permintaan izin (terhubung ke panel admin) ---------- */
 let fbReady = false, fbDb = null;
-try {
-  if (window.firebase && typeof firebaseConfig !== "undefined" && firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("GANTI_")) {
-    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-    fbDb = firebase.database();
-    fbReady = true;
-  } else {
-    console.warn("Abaji: firebase-config.js belum diisi, fitur minta-izin dinonaktifkan.");
+
+// Dipanggil lagi (lazy) tiap kali dibutuhkan, bukan cuma sekali di awal —
+// supaya kalau skrip Firebase baru selesai dimuat belakangan (koneksi HP
+// lambat, dsb), fitur minta-izin tetap bisa aktif begitu dicoba.
+function cobaInisialisasiFirebase() {
+  if (fbReady) return true;
+  try {
+    if (window.firebase && typeof firebaseConfig !== "undefined" && firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("GANTI_")) {
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      fbDb = firebase.database();
+      fbReady = true;
+    }
+  } catch (err) {
+    console.warn("Abaji: Firebase gagal diinisialisasi", err);
   }
-} catch (err) {
-  console.warn("Abaji: Firebase gagal diinisialisasi", err);
+  return fbReady;
+}
+cobaInisialisasiFirebase();
+if (!fbReady) {
+  console.warn("Abaji: Firebase belum siap saat halaman dimuat, akan dicoba lagi otomatis.");
+  // Coba lagi beberapa kali di latar belakang (buat koneksi HP yang lambat),
+  // supaya saat orang menekan tombol, fitur sudah keburu aktif duluan.
+  [800, 2000, 4000].forEach(ms => setTimeout(cobaInisialisasiFirebase, ms));
 }
 
 function buatId() {
@@ -78,7 +91,7 @@ function buatId() {
 }
 
 function kunciHtml(id, type, nama, innerHtml) {
-  return `<div class="area-terkunci" id="area-${id}">
+  return `<div class="area-terkunci" id="area-${id}" data-type="${type}">
     <div class="konten-terkunci">${innerHtml}</div>
     <div class="kunci-overlay" id="ov-${id}">
       <div class="kunci-kartu">
@@ -92,7 +105,10 @@ function kunciHtml(id, type, nama, innerHtml) {
 
 function mintaBuka(id, type, nama) {
   const btn = document.getElementById("btn-" + id);
-  if (!fbReady) { toast("Fitur minta-izin belum aktif di situs ini."); return; }
+  if (!cobaInisialisasiFirebase()) {
+    toast("Koneksi belum siap, coba tekan sekali lagi ya 🙏");
+    return;
+  }
   if (!btn) return;
   SFX.tick();
   btn.disabled = true; btn.textContent = "Mengirim permintaan...";
@@ -124,6 +140,12 @@ function bukaKunci(id) {
   toast("Disetujui pemilik! Blur dibuka 🎉");
   confetti();
   bindHoloStages();
+  // sedikit kembang api khusus biar beda rasa tiap jenis cek
+  const r = area.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + Math.min(r.height / 2, 220);
+  const emojiPerTipe = { khodam: ["👻", "🔮", "✨"], weton: ["📅", "⭐", "🧭"], jodoh: ["💖", "💞", "✨"] };
+  const em = emojiPerTipe[area.dataset.type] || ["✨"];
+  spawnBurst(cx, cy, 10, em);
 }
 
 /* ---------- Navigasi & Modal ---------- */
@@ -419,7 +441,7 @@ const KHODAM_VISUALS = {
 function getKhodamStageHtml(khodamName) {
   const vis = KHODAM_VISUALS[khodamName] || KHODAM_VISUALS["Macan Putih"];
   return `
-    <div class="visual-stage" style="background:${vis.bg}" onclick="roarStage(this, event)" title="Klik untuk memanggil aura!">
+    <div class="visual-stage stage-masuk" style="background:${vis.bg}" onclick="roarStage(this, event)" title="Klik untuk memanggil aura!">
       <div class="holo-sheen"></div>
       <div class="d-flex justify-content-between align-items-center mb-1">
         <span class="tap-hint">✨ ${esc(vis.tag)}</span>
@@ -437,6 +459,10 @@ function getKhodamStageHtml(khodamName) {
           <path d="M26 36 L29 43 L36 46 L29 49 L26 56 L23 49 L16 46 L23 43 Z" fill="#ffd23f" stroke="#1b1340" stroke-width="2"/>
           <path d="M152 34 L154 39 L159 41 L154 43 L152 48 L150 43 L145 41 L150 39 Z" fill="#ff5fa2" stroke="#1b1340" stroke-width="2"/>
         </g>
+        <circle class="ambient-spark" cx="44" cy="90" r="2.2" fill="${vis.aura}"/>
+        <circle class="ambient-spark" cx="136" cy="92" r="2" fill="#ffd23f" style="animation-delay:.5s"/>
+        <circle class="ambient-spark" cx="90" cy="18" r="2.4" fill="#ff5fa2" style="animation-delay:1s"/>
+        <circle class="ambient-spark" cx="60" cy="30" r="1.8" fill="#4cc9ff" style="animation-delay:1.5s"/>
       </svg>
     </div>`;
 }
@@ -453,13 +479,19 @@ function renderSummonRitualHtml(initialMsg) {
         <g class="aura-ring-ccw">
           <circle cx="90" cy="75" r="44" fill="none" stroke="#ff5fa2" stroke-width="3" stroke-dasharray="6 8"/>
         </g>
+        <g class="orbit-rune">
+          <text x="90" y="24" text-anchor="middle" font-size="13">✨</text>
+        </g>
+        <g class="orbit-rune">
+          <text x="150" y="100" text-anchor="middle" font-size="13">🪄</text>
+        </g>
         <g class="spirit-float">
           <circle cx="90" cy="75" r="30" fill="#4cc9ff" stroke="#1b1340" stroke-width="4"/>
           <ellipse cx="80" cy="64" rx="8" ry="4.5" transform="rotate(-25 80 64)" fill="#ffffff" opacity="0.85"/>
           <path class="spark-pulse" d="M90 58 L93 67 L102 70 L93 73 L90 82 L87 73 L78 70 L87 67 Z" fill="#ffd23f" stroke="#1b1340" stroke-width="2"/>
         </g>
       </svg>
-      <p class="fs-5 fw-bold mt-2 mb-0 text-center" id="loadMsg">${esc(initialMsg)}</p>
+      <p class="fs-5 fw-bold mt-2 mb-0 text-center pesan-masuk" id="loadMsg">${esc(initialMsg)}</p>
       <div class="ritual-bar"><div class="ritual-bar-fill"></div></div>
     </div>`;
 }
@@ -498,24 +530,27 @@ function renderKhodamRadarSvg(s1, s2, s3) {
 }
 
 function renderWetonWheelSvg(w) {
-  const ratio = Math.min(1, w.neptu / 18);
   const circ = 2 * Math.PI * 50;
-  const dashOffset = (circ * (1 - ratio)).toFixed(1);
   return `
-    <div class="visual-stage mb-3" style="background:linear-gradient(135deg,#e2fff5,#fff8db)" onclick="roarStage(this, event)">
+    <div class="visual-stage stage-masuk mb-3" style="background:linear-gradient(135deg,#e2fff5,#fff8db)" onclick="roarStage(this, event)">
       <div class="holo-sheen"></div>
       <div class="d-flex align-items-center justify-content-around gap-2 flex-wrap">
         <svg viewBox="0 0 140 140" width="122" height="122" aria-hidden="true">
           <g class="aura-ring-cw">
             <circle cx="70" cy="70" r="61" fill="none" stroke="#1b1340" stroke-width="2.5" stroke-dasharray="6 7" opacity="0.4"/>
           </g>
+          <g class="spirit-float">
+            ${[0, 72, 144, 216, 288].map(a => `<circle cx="${(70 + Math.cos(a * Math.PI / 180) * 61).toFixed(1)}" cy="${(70 + Math.sin(a * Math.PI / 180) * 61).toFixed(1)}" r="2.6" fill="#ffd23f" stroke="#1b1340" stroke-width="1.5"/>`).join("")}
+          </g>
+          <circle class="ambient-spark" cx="20" cy="50" r="2" fill="#3ddbb0"/>
+          <circle class="ambient-spark" cx="122" cy="48" r="1.8" fill="#ff5fa2" style="animation-delay:.7s"/>
           <circle cx="70" cy="70" r="50" fill="#fff" stroke="#1b1340" stroke-width="3.5"/>
-          <circle cx="70" cy="70" r="50" fill="none" stroke="#3ddbb0" stroke-width="10"
-            stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOffset}"
-            transform="rotate(-90 70 70)"/>
+          <circle id="wetonArcFill" class="bond-ring-fill" cx="70" cy="70" r="50" fill="none" stroke="#3ddbb0" stroke-width="10"
+            stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${circ.toFixed(1)}"
+            data-circ="${circ.toFixed(1)}" data-neptu="${w.neptu}" transform="rotate(-90 70 70)"/>
           <circle cx="70" cy="70" r="38" fill="#ffd23f" stroke="#1b1340" stroke-width="3"/>
           <text x="70" y="64" text-anchor="middle" font-size="11" font-weight="800" fill="#1b1340">NEPTU</text>
-          <text x="70" y="85" text-anchor="middle" font-size="24" font-weight="800" fill="#1b1340" class="judul">${w.neptu}</text>
+          <text x="70" y="85" text-anchor="middle" font-size="24" font-weight="800" fill="#1b1340" class="judul" id="wNeptuNum">0</text>
         </svg>
         <div class="text-center text-sm-start">
           <div class="tap-hint mb-2">🧭 Roda Neptu Jawa</div>
@@ -529,13 +564,15 @@ function renderWetonWheelSvg(w) {
 function renderBondGaugeSvg(n1, n2, persen, labelJodoh) {
   const circ = 2 * Math.PI * 44;
   return `
-    <div class="visual-stage mb-3" style="background:linear-gradient(135deg,#ffe5f1,#e6f6ff)" onclick="roarStage(this, event)">
+    <div class="visual-stage stage-masuk mb-3" style="background:linear-gradient(135deg,#ffe5f1,#e6f6ff)" onclick="roarStage(this, event)">
       <div class="holo-sheen"></div>
       <div class="d-flex align-items-center justify-content-around gap-3 flex-wrap">
         <svg viewBox="0 0 120 120" width="112" height="112" aria-hidden="true">
           <g class="aura-ring-cw">
             <circle cx="60" cy="60" r="54" fill="none" stroke="#ff5fa2" stroke-width="2.5" stroke-dasharray="7 6" opacity="0.6"/>
           </g>
+          <circle class="ambient-spark" cx="14" cy="40" r="2" fill="#ffd23f"/>
+          <circle class="ambient-spark" cx="106" cy="100" r="1.8" fill="#6a3df0" style="animation-delay:.9s"/>
           <circle cx="60" cy="60" r="44" fill="#fff" stroke="#1b1340" stroke-width="3.5"/>
           <circle id="bondArcFill" class="bond-ring-fill" cx="60" cy="60" r="44" fill="none" stroke="#ff5fa2" stroke-width="10"
             stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${circ.toFixed(1)}"
@@ -631,13 +668,22 @@ function cekWeton(e) {
       <div class="row g-2 text-center mb-3">
         <div class="col-6"><div class="kotak"><small>${w.hari}</small><div class="fs-4 fw-bold">${w.nh}</div></div></div>
         <div class="col-6"><div class="kotak"><small>${w.pasaran}</small><div class="fs-4 fw-bold">${w.np}</div></div></div>
-      </div>`;
+      </div>
+      <div class="kotak mt-2"><b>Watak:</b> ${WATAK[w.neptu] || "-"}</div>`;
   popup(
     "Weton " + nama,
-    kunciHtml(id, "weton", nama, terkunci) + `
-      <div class="kotak mt-2"><b>Watak:</b> ${WATAK[w.neptu] || "-"}</div>`,
-    `Weton ${nama}: ${WATAK[w.neptu] || "-"} (hari, pasaran & neptu terkunci, minta izin untuk melihat).`
+    kunciHtml(id, "weton", nama, terkunci),
+    `Weton ${nama}: detail terkunci. Minta izin pemilik untuk membukanya.`
   );
+  setTimeout(() => {
+    const arc = document.getElementById("wetonArcFill");
+    if (arc) {
+      const c = parseFloat(arc.dataset.circ);
+      const n = parseFloat(arc.dataset.neptu);
+      arc.style.strokeDashoffset = (c * (1 - Math.min(1, n / 18))).toFixed(1);
+    }
+    countUp("wNeptuNum", w.neptu, "");
+  }, 150);
   return false;
 }
 
@@ -673,7 +719,12 @@ async function cekKhodam(e) {
   popup("Sabar ya...", renderSummonRitualHtml(msgs[0]), "", false);
   const iv = setInterval(() => {
     const m = document.getElementById("loadMsg");
-    if (m) m.textContent = msgs[++i % msgs.length];
+    if (m) {
+      m.textContent = msgs[++i % msgs.length];
+      m.classList.remove("pesan-masuk");
+      void m.offsetWidth;
+      m.classList.add("pesan-masuk");
+    }
     SFX.tick();
   }, 700);
 
@@ -770,13 +821,13 @@ function cekPasangan(e) {
         <div class="col-6"><div class="kotak"><small>${n1}</small><div class="fw-bold">${w1.hari} ${w1.pasaran}</div><small>Neptu ${w1.neptu}</small></div></div>
         <div class="col-6"><div class="kotak"><small>${n2}</small><div class="fw-bold">${w2.hari} ${w2.pasaran}</div><small>Neptu ${w2.neptu}</small></div></div>
       </div>
-      <div class="kotak"><b>${w1.neptu} + ${w2.neptu} = ${total}</b> → sisa bagi 9: <b>${nama}</b></div>`;
+      <div class="kotak mb-2"><b>${w1.neptu} + ${w2.neptu} = ${total}</b> → sisa bagi 9: <b>${nama}</b></div>
+      <div class="kotak mb-2">${arti}</div>
+      <div class="kotak"><b>Anak ke-${a1} &amp; ke-${a2}:</b> ${ketAnak}</div>`;
   popup(
     "Kecocokan Pasangan",
-    kunciHtml(id, "jodoh", n1 + " & " + n2, terkunci) + `
-      <div class="kotak mt-2 mb-2">${arti}</div>
-      <div class="kotak"><b>Anak ke-${a1} &amp; ke-${a2}:</b> ${ketAnak}</div>`,
-    `${n1} & ${n2}: ${arti} (persentase & kategori jodoh terkunci, minta izin untuk melihat).`
+    kunciHtml(id, "jodoh", n1 + " & " + n2, terkunci),
+    `${n1} & ${n2}: detail terkunci. Minta izin pemilik untuk membukanya.`
   );
 
   setTimeout(() => {
@@ -808,7 +859,7 @@ function salin() {
     .catch(() => toast("Gagal menyalin 😢"));
 }
 
-function countUp(id, target) {
+function countUp(id, target, suffix = "%") {
   const el = document.getElementById(id);
   if (!el) return;
   let n = 0;
@@ -818,7 +869,7 @@ function countUp(id, target) {
       n = target;
       clearInterval(iv);
     }
-    el.textContent = n + "%";
+    el.textContent = n + suffix;
   }, 30);
 }
 
@@ -865,9 +916,9 @@ function pakaiHariIni() {
   toast("Tanggal hari ini terisi 📍");
 }
 
-function spawnBurst(cx, cy, count = 6) {
+function spawnBurst(cx, cy, count = 6, emojiList) {
   if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-  const em = ["✨", "💖", "⭐", "🔮", "🎉"];
+  const em = emojiList || ["✨", "💖", "⭐", "🔮", "🎉"];
   for (let i = 0; i < count; i++) {
     const s = document.createElement("span");
     s.className = "burst";

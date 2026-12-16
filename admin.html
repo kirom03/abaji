@@ -84,11 +84,10 @@ section{margin-bottom:1rem}
 <div class="gate" id="gate">
   <div class="kartu-gate">
     <span class="ikon">🔐</span>
-    <h2 id="gateJudul">Masuk Panel Pemilik</h2>
-    <p class="ket" id="gateKet">Masukkan password untuk melihat permintaan buka-blur.</p>
+    <h2>Masuk Panel Pemilik</h2>
+    <p class="ket">Masukkan password untuk melihat permintaan buka-blur.</p>
     <form id="gateForm">
       <input type="password" id="inpPass" placeholder="Password" autocomplete="current-password" required>
-      <input type="password" id="inpPass2" placeholder="Ulangi password" autocomplete="new-password" style="display:none">
       <button type="submit" class="btn-utama">Masuk</button>
       <div class="err" id="gateErr"></div>
     </form>
@@ -129,38 +128,30 @@ async function sha256(txt){
   const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));
   return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
 }
-const KEY_HASH='abaji_admin_hash_v1';
+// Password pemilik dikunci satu untuk semua perangkat (hash SHA-256, bukan
+// teks polos, supaya tidak gampang dibaca langsung dari source).
+// Untuk ganti password: buka console browser mana saja lalu jalankan
+//   crypto.subtle.digest('SHA-256', new TextEncoder().encode('PASSWORD_BARU')).then(b=>console.log(Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')))
+// lalu salin hasilnya ke PASSWORD_HASH di bawah ini.
+const PASSWORD_HASH='5a2fd5d072be061576d1372c964c8d731b1a819a9b98fd29d77c64dd0ae3ca4e';
 function fmtWaktu(ms){
   try{return new Date(ms).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});}catch(e){return '-';}
 }
 
-/* ---------- Gerbang password ---------- */
+/* ---------- Gerbang password (satu password pakem untuk semua perangkat) ---------- */
 const gate=document.getElementById('gate'),dash=document.getElementById('dash');
 const form=document.getElementById('gateForm'),errEl=document.getElementById('gateErr');
-const inpPass=document.getElementById('inpPass'),inpPass2=document.getElementById('inpPass2');
-const modeSetup=!localStorage.getItem(KEY_HASH);
-if(modeSetup){
-  document.getElementById('gateJudul').textContent='Buat Password Pemilik';
-  document.getElementById('gateKet').textContent='Baru pertama kali dibuka di perangkat ini. Buat password yang hanya kamu tahu.';
-  inpPass.placeholder='Password baru';inpPass.autocomplete='new-password';
-  inpPass2.style.display='block';
-}
+const inpPass=document.getElementById('inpPass');
 form.addEventListener('submit',async e=>{
   e.preventDefault();
   errEl.textContent='';
-  if(modeSetup){
-    if(inpPass.value.length<4){return tampilErr('Minimal 4 karakter ya.');}
-    if(inpPass.value!==inpPass2.value){return tampilErr('Password tidak sama.');}
-    localStorage.setItem(KEY_HASH,await sha256(inpPass.value));
+  const h=await sha256(inpPass.value);
+  if(h===PASSWORD_HASH){
+    sessionStorage.setItem('abaji_admin_masuk','1');
     bukaDash();
   }else{
-    const h=await sha256(inpPass.value);
-    if(h===localStorage.getItem(KEY_HASH)){
-      sessionStorage.setItem('abaji_admin_masuk','1');
-      bukaDash();
-    }else{
-      tampilErr('Password salah.');
-    }
+    inpPass.value='';
+    tampilErr('Password salah.');
   }
 });
 function tampilErr(t){
@@ -311,7 +302,7 @@ function hapusRiwayat(){
 /* Auto-masuk kalau sebelumnya sudah login di tab/sesi ini.
    Diletakkan paling akhir supaya semua deklarasi (termasuk `let fbDb`)
    sudah selesai dieksekusi dulu sebelum bukaDash()/mulaiFirebase() dipanggil. */
-if(!modeSetup && sessionStorage.getItem('abaji_admin_masuk')==='1'){bukaDash();}
+if(sessionStorage.getItem('abaji_admin_masuk')==='1'){bukaDash();}
 </script>
 </body>
 </html>

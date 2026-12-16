@@ -168,10 +168,15 @@ function mulaiFirebase(){
       if(s.val()){dot.className='dot hidup';txt.textContent='terhubung';}
       else{dot.className='dot mati';txt.textContent='terputus';}
     });
-    fbDb.ref('requests').on('value',render);
+    fbDb.ref('requests').on('value',render,err=>{
+      dot.className='dot mati';
+      txt.textContent='gagal baca data: '+(err&&err.message?err.message.slice(0,70):'periksa Rules');
+      console.error('Abaji admin — gagal baca requests:',err);
+    });
   }catch(err){
-    dot.className='dot mati';txt.textContent='gagal terhubung';
-    console.error(err);
+    dot.className='dot mati';
+    txt.textContent='gagal terhubung: '+(err&&err.message?err.message.slice(0,70):'error tidak dikenal');
+    console.error('Abaji admin — firebase error:',err);
   }
 }
 

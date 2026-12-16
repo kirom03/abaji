@@ -1,0 +1,809 @@
+:root {
+  --ink: #1b1340;
+  --ungu: #6a3df0;
+  --pink: #ff5fa2;
+  --kuning: #ffd23f;
+  --mint: #3ddbb0;
+  --biru: #4cc9ff;
+  --lav: #f0ebff;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: linear-gradient(155deg, #5d30e8 0%, #9638eb 48%, #ff5fa2 100%) fixed;
+  color: var(--ink);
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+.judul {
+  font-family: 'Baloo 2', cursive;
+  font-weight: 800;
+}
+
+main,
+nav {
+  position: relative;
+  z-index: 2;
+}
+
+/* Interactive Ambient Canvas + Subtle Floating Runes */
+#bgCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.floaties {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.floaties span {
+  position: absolute;
+  font-size: 1.85rem;
+  opacity: 0.28;
+  animation: melayang 9s ease-in-out infinite;
+  filter: drop-shadow(0 3px 0 rgba(27, 19, 64, 0.25));
+}
+
+@keyframes melayang {
+
+  0%,
+  100% {
+    transform: translateY(0) rotate(-8deg) scale(1);
+  }
+
+  50% {
+    transform: translateY(-24px) rotate(10deg) scale(1.06);
+  }
+}
+
+/* Navbar & Controls */
+.brand {
+  color: var(--ink);
+}
+
+.brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  text-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.2s cubic-bezier(0.22, 1.5, 0.36, 1);
+}
+
+.brand-pill:hover {
+  transform: scale(1.04) rotate(-2deg);
+}
+
+.btn-sfx {
+  border: 3px solid var(--ink);
+  background: var(--kuning);
+  color: var(--ink);
+  font-weight: 800;
+  border-radius: 99px;
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 0.32rem 0.85rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: transform 0.14s, box-shadow 0.14s, background 0.14s;
+}
+
+.btn-sfx:hover {
+  transform: translate(-1px, -2px);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.btn-sfx.muted {
+  background: #fff;
+  color: #5b517f;
+}
+
+/* Cards & Dashboard Hero */
+.hero-orb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  margin-bottom: 0.35rem;
+  transition: transform 0.25s cubic-bezier(0.22, 1.6, 0.36, 1);
+}
+
+.hero-orb-btn:hover {
+  transform: scale(1.09) rotate(-4deg);
+}
+
+.hero-orb-btn:active {
+  transform: scale(0.95);
+}
+
+.kartu {
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 1.6rem;
+  color: var(--ink);
+  box-shadow: 7px 7px 0 var(--ink);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.menu-kartu {
+  cursor: pointer;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.menu-kartu::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0.45) 50%, rgba(255, 255, 255, 0) 65%);
+  transform: translateX(-130%);
+  transition: transform 0.55s ease;
+  pointer-events: none;
+}
+
+.menu-kartu:hover::after {
+  transform: translateX(130%);
+}
+
+.menu-kartu:hover,
+.menu-kartu:focus-visible {
+  transform: translate(-3px, -5px) rotate(-1.2deg);
+  box-shadow: 11px 12px 0 var(--ink);
+  outline: none;
+}
+
+.menu-kartu:active {
+  transform: translate(4px, 4px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.card-chip {
+  display: inline-block;
+  margin-top: 0.75rem;
+  padding: 0.18rem 0.7rem;
+  font-size: 0.76rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.72);
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.c-kuning {
+  background: var(--kuning);
+}
+
+.c-mint {
+  background: var(--mint);
+}
+
+.c-biru {
+  background: var(--biru);
+}
+
+.ikon {
+  font-size: 3.5rem;
+  line-height: 1;
+  display: inline-block;
+  animation: goyang 3s ease-in-out infinite;
+}
+
+.menu-kartu:hover .ikon {
+  animation: loncat 0.5s ease infinite;
+}
+
+@keyframes goyang {
+
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes loncat {
+  50% {
+    transform: translateY(-12px) scale(1.15);
+  }
+}
+
+.hero-judul {
+  text-shadow: 4px 4px 0 var(--ink);
+  color: #fff;
+  -webkit-text-stroke: 2px var(--ink);
+  paint-order: stroke fill;
+}
+
+.stiker {
+  display: inline-block;
+  background: var(--kuning);
+  border: 3px solid var(--ink);
+  border-radius: 99px;
+  padding: 0.25rem 1rem;
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: rotate(-2.5deg);
+  color: var(--ink);
+}
+
+/* Forms & Buttons */
+.form-control,
+.form-select {
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 1rem;
+  color: var(--ink);
+  font-weight: 700;
+  padding: 0.65rem 1rem;
+}
+
+.form-control:focus {
+  background: #fff;
+  color: var(--ink);
+  border-color: var(--pink);
+  box-shadow: 4px 4px 0 var(--pink);
+}
+
+label {
+  color: var(--ink);
+  font-weight: 800;
+  margin-bottom: 0.25rem;
+}
+
+.btn-emas {
+  background: var(--pink);
+  border: 3px solid var(--ink);
+  color: #fff;
+  font-weight: 800;
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.15rem;
+  padding: 0.52rem 1.35rem;
+  border-radius: 1rem;
+  box-shadow: 5px 5px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.btn-emas:hover {
+  background: var(--pink);
+  color: #fff;
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--ink);
+}
+
+.btn-emas:active {
+  transform: translate(4px, 4px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.btn-outline-light {
+  border: 3px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 800;
+  border-radius: 99px;
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s, background 0.12s;
+}
+
+.btn-outline-light:hover {
+  background: var(--kuning);
+  color: var(--ink);
+  transform: translate(-1px, -2px);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.btn-outline-light:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.page {
+  display: none;
+}
+
+.page.aktif {
+  display: block;
+  animation: masuk 0.42s cubic-bezier(0.2, 1.35, 0.4, 1);
+}
+
+@keyframes masuk {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Modal & Result Typography */
+.pop-wrap {
+  position: fixed;
+  inset: 0;
+  background: rgba(27, 19, 64, 0.72);
+  backdrop-filter: blur(5px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0.85rem;
+  z-index: 1500;
+}
+
+.pop-wrap.show {
+  display: flex;
+}
+
+.pop-box {
+  background: #fff;
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 1.6rem;
+  box-shadow: 9px 9px 0 var(--ink);
+  width: 100%;
+  max-width: 570px;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: bukaPop 0.52s cubic-bezier(0.2, 1.45, 0.4, 1);
+}
+
+@keyframes bukaPop {
+  from {
+    transform: scale(0.35) rotate(-10deg);
+    opacity: 0;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.pop-head {
+  background: var(--kuning);
+  border-bottom: 3px solid var(--ink);
+  padding: 0.65rem 1.15rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pop-x {
+  border: 3px solid var(--ink);
+  background: #fff;
+  border-radius: 50%;
+  width: 2.15rem;
+  height: 2.15rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--ink);
+  transition: transform 0.15s, background 0.15s;
+}
+
+.pop-x:hover {
+  background: var(--pink);
+  color: #fff;
+  transform: rotate(90deg);
+}
+
+.pop-body {
+  padding: 1rem 1.2rem;
+  overflow-y: auto;
+}
+
+.pop-foot {
+  padding: 0.75rem 1rem 0.95rem;
+  border-top: 2px dashed rgba(27, 19, 64, 0.22);
+  background: #faf8ff;
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.hasil-besar {
+  font-size: clamp(1.75rem, 6vw, 2.55rem);
+  color: var(--ungu);
+  line-height: 1.08;
+  animation: pop 0.65s cubic-bezier(0.2, 1.7, 0.4, 1) 0.1s both;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.2) rotate(-10deg);
+    opacity: 0;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.badge-neptu {
+  background: var(--pink);
+  color: #fff;
+  border: 2px solid var(--ink);
+  font-size: 0.95rem;
+  border-radius: 99px;
+  padding: 0.35rem 0.9rem;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+/* Progress Bars with Animated Stripes */
+.bar {
+  height: 18px;
+  background: var(--lav);
+  border: 3px solid var(--ink);
+  border-radius: 99px;
+  overflow: hidden;
+  position: relative;
+}
+
+.bar>div {
+  height: 100%;
+  width: 0;
+  background: repeating-linear-gradient(45deg, var(--pink) 0 11px, #ff8cc0 11px 22px);
+  background-size: 31px 31px;
+  border-right: 2px solid var(--ink);
+  transition: width 1.15s cubic-bezier(0.22, 1.28, 0.36, 1) 0.18s;
+  animation: geserStrip 1.3s linear infinite;
+}
+
+.bar>div.bar-mint {
+  background: repeating-linear-gradient(45deg, var(--mint) 0 11px, #7ef0cf 11px 22px);
+}
+
+.bar>div.bar-kuning {
+  background: repeating-linear-gradient(45deg, #f59e0b 0 11px, var(--kuning) 11px 22px);
+}
+
+@keyframes geserStrip {
+  from {
+    background-position: 0 0;
+  }
+
+  to {
+    background-position: 31px 0;
+  }
+}
+
+.kotak {
+  background: var(--lav);
+  border: 2px dashed var(--ink);
+  border-radius: 1rem;
+  padding: 0.72rem 0.95rem;
+}
+
+/* Interactive Holo Stage for Khodam / Weton / Pasangan */
+.visual-stage {
+  position: relative;
+  border: 3px solid var(--ink);
+  border-radius: 1.35rem;
+  box-shadow: 5px 5px 0 var(--ink);
+  padding: 0.8rem 0.9rem;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.visual-stage .holo-sheen {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 58%);
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+.visual-stage:hover .holo-sheen {
+  opacity: 1;
+}
+
+.visual-stage.roar-pop {
+  animation: roarBounce 0.45s cubic-bezier(0.2, 1.7, 0.4, 1);
+}
+
+@keyframes roarBounce {
+  0% {
+    transform: scale(1);
+  }
+
+  35% {
+    transform: scale(1.06) rotate(-2deg);
+  }
+
+  70% {
+    transform: scale(0.98) rotate(2deg);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.aura-ring-cw {
+  transform-origin: center;
+  animation: putar 16s linear infinite;
+}
+
+.aura-ring-ccw {
+  transform-origin: center;
+  animation: putarBalik 11s linear infinite;
+}
+
+.spirit-float {
+  animation: melayangSpirit 2.8s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.spark-pulse {
+  animation: kedipSpark 1.8s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes putar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes putarBalik {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes melayangSpirit {
+
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+
+  50% {
+    transform: translateY(-6px) scale(1.03);
+  }
+}
+
+@keyframes kedipSpark {
+
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.tap-hint {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: #fff;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+  padding: 0.1rem 0.65rem;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+/* Summoning Ritual Loader */
+.ritual-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem 0.5rem;
+}
+
+.ritual-bar {
+  width: 100%;
+  max-width: 280px;
+  height: 12px;
+  border: 2.5px solid var(--ink);
+  border-radius: 99px;
+  background: var(--lav);
+  overflow: hidden;
+  margin-top: 0.85rem;
+}
+
+.ritual-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--ungu), var(--pink), var(--kuning));
+  animation: isiRitual 2.35s cubic-bezier(0.25, 0.8, 0.35, 1) forwards;
+}
+
+@keyframes isiRitual {
+  0% {
+    width: 8%;
+  }
+
+  45% {
+    width: 58%;
+  }
+
+  80% {
+    width: 86%;
+  }
+
+  100% {
+    width: 100%;
+  }
+}
+
+/* Radar / Weton Wheel / Bond Cards */
+.radar-card {
+  background: #f8f5ff;
+  border: 2.5px solid var(--ink);
+  border-radius: 1.15rem;
+  padding: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.stat-row {
+  animation: masukStat 0.45s cubic-bezier(0.22, 1.3, 0.36, 1) both;
+}
+
+@keyframes masukStat {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.bond-ring-fill {
+  transition: stroke-dashoffset 1.25s cubic-bezier(0.22, 1.28, 0.36, 1) 0.2s;
+}
+
+/* Date Preview Pill, Stepper, Toast, Burst, Confetti */
+.preview {
+  margin-top: 0.5rem;
+  min-height: 1px;
+}
+
+.preview span {
+  display: inline-block;
+  background: var(--mint);
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+  padding: 0.12rem 0.9rem;
+  box-shadow: 2px 2px 0 var(--ink);
+  animation: pop 0.38s cubic-bezier(0.2, 1.7, 0.4, 1) both;
+}
+
+.stepper .btn {
+  border: 3px solid var(--ink);
+  background: var(--kuning);
+  font-weight: 800;
+  font-size: 1.3rem;
+  line-height: 1;
+  width: 3rem;
+  color: var(--ink);
+}
+
+.stepper .btn:active {
+  background: var(--pink);
+  color: #fff;
+}
+
+.stepper input {
+  text-align: center;
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0 !important;
+}
+
+.confetti {
+  position: fixed;
+  top: -20px;
+  width: 10px;
+  height: 14px;
+  z-index: 2000;
+  pointer-events: none;
+  animation: jatuh linear forwards;
+}
+
+@keyframes jatuh {
+  to {
+    transform: translateY(105vh) rotate(720deg);
+    opacity: 0.9;
+  }
+}
+
+.burst {
+  position: fixed;
+  z-index: 3000;
+  pointer-events: none;
+  font-size: 1.35rem;
+  animation: muncrat 0.8s ease-out forwards;
+}
+
+@keyframes muncrat {
+  to {
+    transform: translate(var(--dx), var(--dy)) scale(0.4) rotate(240deg);
+    opacity: 0;
+  }
+}
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 120px);
+  background: var(--ink);
+  color: #fff;
+  padding: 0.68rem 1.35rem;
+  border-radius: 99px;
+  border: 3px solid #fff;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.25);
+  z-index: 4000;
+  transition: transform 0.38s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+#toast.show {
+  transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .confetti,
+  #bgCanvas {
+    display: none;
+  }
+}

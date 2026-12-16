@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abaji — Panel Pemilik</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#161022;--ungu:#6a3df0;--pink:#ff5fa2;--kuning:#ffd23f;--mint:#3ddbb0;--biru:#4cc9ff;--kartu:#211a33;--garis:#352a52}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 20% 0%,#2a2148 0%,#161022 60%);color:#f1eefc;font-family:'Nunito',sans-serif;font-weight:700}
+h1,h2,h3,.judul{font-family:'Baloo 2',cursive;font-weight:800}
+.wrap{max-width:760px;margin:0 auto;padding:2rem 1.2rem 4rem}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.6rem;gap:.6rem;flex-wrap:wrap}
+.top h1{font-size:1.7rem;margin:0;color:#fff}
+.chip{display:inline-flex;align-items:center;gap:.4rem;background:var(--kartu);border:2px solid var(--garis);border-radius:99px;padding:.3rem .9rem;font-size:.85rem}
+.dot{width:.5rem;height:.5rem;border-radius:50%;background:#555}
+.dot.hidup{background:var(--mint);box-shadow:0 0 8px var(--mint)}
+.dot.mati{background:var(--pink)}
+button{font-family:inherit;cursor:pointer}
+.btn{border:2px solid var(--garis);background:var(--kartu);color:#f1eefc;font-weight:800;border-radius:.8rem;padding:.5rem 1rem;transition:transform .1s,border-color .15s}
+.btn:hover{border-color:#6a5ba8}
+.btn:active{transform:scale(.97)}
+.btn-ya{background:var(--mint);color:#0d2a22;border-color:var(--mint)}
+.btn-tidak{background:var(--pink);color:#2a0d1b;border-color:var(--pink)}
+.btn-hapus{background:transparent;color:#a99bd6;border-color:var(--garis)}
+.btn-keluar{background:transparent;color:#a99bd6;border-color:var(--garis);border-radius:99px;font-size:.85rem;padding:.4rem .9rem}
+.gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.2rem}
+.kartu-gate{background:var(--kartu);border:2px solid var(--garis);border-radius:1.4rem;padding:2rem 1.8rem;max-width:380px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.kartu-gate .ikon{font-size:2.6rem;text-align:center;display:block;margin-bottom:.4rem}
+.kartu-gate h2{font-size:1.3rem;text-align:center;margin:0 0 .3rem;color:#fff}
+.kartu-gate p.ket{text-align:center;color:#a99bd6;font-size:.88rem;margin:0 0 1.3rem;font-weight:700}
+input[type=password],input[type=text]{width:100%;background:#15101f;border:2px solid var(--garis);color:#fff;border-radius:.8rem;padding:.7rem .9rem;font-weight:700;font-size:1rem;margin-bottom:.8rem}
+input:focus{outline:none;border-color:var(--ungu)}
+.btn-utama{width:100%;background:var(--ungu);color:#fff;border:2px solid var(--ungu);border-radius:.8rem;padding:.75rem;font-weight:800;font-size:1.02rem}
+.btn-utama:hover{filter:brightness(1.1)}
+.err{color:var(--pink);font-size:.85rem;text-align:center;min-height:1.2rem;margin-top:.5rem}
+.goyang-err{animation:goyangerr .4s}
+@keyframes goyangerr{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.kosong{text-align:center;color:#a99bd6;padding:2.5rem 1rem;border:2px dashed var(--garis);border-radius:1.2rem;font-weight:700}
+.daftar{display:flex;flex-direction:column;gap:.7rem}
+.item{background:var(--kartu);border:2px solid var(--garis);border-radius:1.1rem;padding:.9rem 1.1rem;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.item .tipe-ikon{font-size:1.6rem;width:2.4rem;text-align:center;flex-shrink:0}
+.item .info{flex:1 1 160px;min-width:0}
+.item .nama{font-size:1.05rem;color:#fff;word-break:break-word}
+.item .meta{color:#a99bd6;font-size:.8rem}
+.item .aksi{display:flex;gap:.5rem;flex-wrap:wrap}
+.badge-status{font-size:.72rem;padding:.2rem .6rem;border-radius:99px;font-weight:800;white-space:nowrap}
+.bs-disetujui{background:rgba(61,219,176,.18);color:var(--mint)}
+.bs-ditolak{background:rgba(255,95,162,.18);color:var(--pink)}
+.riwayat-head{display:flex;align-items:center;justify-content:space-between;margin:2.2rem 0 .8rem}
+.riwayat-head h3{font-size:1.05rem;margin:0;color:#cfc4ef}
+section{margin-bottom:1rem}
+.section-title{font-size:1.05rem;color:#cfc4ef;margin:0 0 .7rem}
+::selection{background:var(--ungu);color:#fff}
+</style>
+</head>
+<body>
+
+<!-- GERBANG PASSWORD -->
+<div class="gate" id="gate">
+  <div class="kartu-gate">
+    <span class="ikon">🔐</span>
+    <h2 id="gateJudul">Masuk Panel Pemilik</h2>
+    <p class="ket" id="gateKet">Masukkan password untuk melihat permintaan buka-blur.</p>
+    <form id="gateForm">
+      <input type="password" id="inpPass" placeholder="Password" autocomplete="current-password" required>
+      <input type="password" id="inpPass2" placeholder="Ulangi password" autocomplete="new-password" style="display:none">
+      <button type="submit" class="btn-utama">Masuk</button>
+      <div class="err" id="gateErr"></div>
+    </form>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="wrap" id="dash" style="display:none">
+  <div class="top">
+    <h1 class="judul">👑 Panel Abaji</h1>
+    <div style="display:flex;align-items:center;gap:.6rem">
+      <span class="chip"><span class="dot" id="dotKoneksi"></span><span id="txtKoneksi">menghubungkan…</span></span>
+      <button class="btn btn-keluar" onclick="keluar()">Keluar</button>
+    </div>
+  </div>
+
+  <section>
+    <p class="section-title">⏳ Menunggu persetujuan</p>
+    <div class="daftar" id="listPending"></div>
+  </section>
+
+  <div class="riwayat-head">
+    <h3>Riwayat</h3>
+    <button class="btn btn-hapus" id="btnHapusRiwayat" onclick="hapusRiwayat()">🗑️ Bersihkan riwayat</button>
+  </div>
+  <div class="daftar" id="listRiwayat"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+/* ---------- Util ---------- */
+const TIPE_IKON={khodam:'👻',weton:'📅',jodoh:'💞'};
+const TIPE_LABEL={khodam:'Cek Khodam',weton:'Cek Weton',jodoh:'Kecocokan Pasangan'};
+async function sha256(txt){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+const KEY_HASH='abaji_admin_hash_v1';
+function fmtWaktu(ms){
+  try{return new Date(ms).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});}catch(e){return '-';}
+}
+
+/* ---------- Gerbang password ---------- */
+const gate=document.getElementById('gate'),dash=document.getElementById('dash');
+const form=document.getElementById('gateForm'),errEl=document.getElementById('gateErr');
+const inpPass=document.getElementById('inpPass'),inpPass2=document.getElementById('inpPass2');
+const modeSetup=!localStorage.getItem(KEY_HASH);
+if(modeSetup){
+  document.getElementById('gateJudul').textContent='Buat Password Pemilik';
+  document.getElementById('gateKet').textContent='Baru pertama kali dibuka di perangkat ini. Buat password yang hanya kamu tahu.';
+  inpPass.placeholder='Password baru';inpPass.autocomplete='new-password';
+  inpPass2.style.display='block';
+}
+form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  errEl.textContent='';
+  if(modeSetup){
+    if(inpPass.value.length<4){return tampilErr('Minimal 4 karakter ya.');}
+    if(inpPass.value!==inpPass2.value){return tampilErr('Password tidak sama.');}
+    localStorage.setItem(KEY_HASH,await sha256(inpPass.value));
+    bukaDash();
+  }else{
+    const h=await sha256(inpPass.value);
+    if(h===localStorage.getItem(KEY_HASH)){
+      sessionStorage.setItem('abaji_admin_masuk','1');
+      bukaDash();
+    }else{
+      tampilErr('Password salah.');
+    }
+  }
+});
+function tampilErr(t){
+  errEl.textContent=t;
+  const k=document.querySelector('.kartu-gate');
+  k.classList.remove('goyang-err');void k.offsetWidth;k.classList.add('goyang-err');
+}
+function keluar(){sessionStorage.removeItem('abaji_admin_masuk');location.reload();}
+function bukaDash(){
+  gate.style.display='none';dash.style.display='block';
+  mulaiFirebase();
+}
+if(!modeSetup && sessionStorage.getItem('abaji_admin_masuk')==='1'){bukaDash();}
+
+/* ---------- Firebase realtime ---------- */
+let fbDb=null;
+function mulaiFirebase(){
+  const dot=document.getElementById('dotKoneksi'),txt=document.getElementById('txtKoneksi');
+  if(!window.firebase || !firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('GANTI_')){
+    dot.className='dot mati';txt.textContent='firebase-config.js belum diisi';
+    document.getElementById('listPending').innerHTML='<div class="kosong">Belum terhubung ke database. Isi firebase-config.js dulu (lihat README.md), lalu muat ulang halaman ini.</div>';
+    return;
+  }
+  try{
+    if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+    fbDb=firebase.database();
+    fbDb.ref('.info/connected').on('value',s=>{
+      if(s.val()){dot.className='dot hidup';txt.textContent='terhubung';}
+      else{dot.className='dot mati';txt.textContent='terputus';}
+    });
+    fbDb.ref('requests').on('value',render);
+  }catch(err){
+    dot.className='dot mati';txt.textContent='gagal terhubung';
+    console.error(err);
+  }
+}
+
+function render(snap){
+  const data=snap.val()||{};
+  const semua=Object.entries(data).map(([id,v])=>({id,...v})).sort((a,b)=>b.waktu-a.waktu);
+  const pending=semua.filter(r=>r.status==='pending');
+  const riwayat=semua.filter(r=>r.status!=='pending');
+
+  const listPending=document.getElementById('listPending');
+  listPending.innerHTML = pending.length ? pending.map(kartuPending).join('') :
+    '<div class="kosong">Belum ada permintaan baru 🌙</div>';
+
+  const listRiwayat=document.getElementById('listRiwayat');
+  listRiwayat.innerHTML = riwayat.length ? riwayat.slice(0,40).map(kartuRiwayat).join('') :
+    '<div class="kosong">Riwayat masih kosong.</div>';
+}
+
+function kartuPending(r){
+  return `<div class="item">
+    <div class="tipe-ikon">${TIPE_IKON[r.type]||'❓'}</div>
+    <div class="info"><div class="nama">${escA(r.nama)}</div>
+      <div class="meta">${TIPE_LABEL[r.type]||r.type} · ${fmtWaktu(r.waktu)}</div></div>
+    <div class="aksi">
+      <button class="btn btn-ya" onclick="putuskan('${r.id}','disetujui')">✅ Setujui</button>
+      <button class="btn btn-tidak" onclick="putuskan('${r.id}','ditolak')">❌ Tolak</button>
+    </div>
+  </div>`;
+}
+function kartuRiwayat(r){
+  const b = r.status==='disetujui' ? '<span class="badge-status bs-disetujui">Disetujui</span>' : '<span class="badge-status bs-ditolak">Ditolak</span>';
+  return `<div class="item">
+    <div class="tipe-ikon">${TIPE_IKON[r.type]||'❓'}</div>
+    <div class="info"><div class="nama">${escA(r.nama)}</div>
+      <div class="meta">${TIPE_LABEL[r.type]||r.type} · ${fmtWaktu(r.waktu)}</div></div>
+    <div class="aksi">${b}
+      <button class="btn btn-hapus" onclick="hapusSatu('${r.id}')">🗑️</button>
+    </div>
+  </div>`;
+}
+function escA(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function putuskan(id,status){ if(fbDb) fbDb.ref('requests/'+id+'/status').set(status); }
+function hapusSatu(id){ if(fbDb) fbDb.ref('requests/'+id).remove(); }
+function hapusRiwayat(){
+  if(!fbDb)return;
+  if(!confirm('Hapus semua riwayat (disetujui/ditolak)? Permintaan yang masih menunggu tidak akan terhapus.'))return;
+  fbDb.ref('requests').once('value').then(snap=>{
+    const data=snap.val()||{};
+    const updates={};
+    Object.entries(data).forEach(([id,v])=>{ if(v.status!=='pending') updates[id]=null; });
+    fbDb.ref('requests').update(updates);
+  });
+}
+</script>
+</body>
+</html>

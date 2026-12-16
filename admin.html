@@ -150,7 +150,6 @@ function bukaDash(){
   gate.style.display='none';dash.style.display='block';
   mulaiFirebase();
 }
-if(!modeSetup && sessionStorage.getItem('abaji_admin_masuk')==='1'){bukaDash();}
 
 /* ---------- Firebase realtime ---------- */
 let fbDb=null;
@@ -231,6 +230,11 @@ function hapusRiwayat(){
     fbDb.ref('requests').update(updates);
   });
 }
+
+/* Auto-masuk kalau sebelumnya sudah login di tab/sesi ini.
+   Diletakkan paling akhir supaya semua deklarasi (termasuk `let fbDb`)
+   sudah selesai dieksekusi dulu sebelum bukaDash()/mulaiFirebase() dipanggil. */
+if(!modeSetup && sessionStorage.getItem('abaji_admin_masuk')==='1'){bukaDash();}
 </script>
 </body>
 </html>

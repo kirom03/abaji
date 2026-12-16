@@ -711,6 +711,56 @@ label {
   }
 }
 
+.avatar-mini {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  color: #fff;
+  font-family: 'Baloo 2', cursive;
+  font-weight: 800;
+  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 2px 2px 0 var(--ink);
+  flex-shrink: 0;
+}
+
+.hati-denyut {
+  font-size: 1.4rem;
+  animation: denyutHati 1.1s ease-in-out infinite;
+}
+
+@keyframes denyutHati {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.35);
+  }
+}
+
+.pasaran-aktif {
+  background: var(--kuning) !important;
+  animation: denyutPasaran 1.6s ease-in-out infinite;
+}
+
+@keyframes denyutPasaran {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.08);
+  }
+}
+
 .stage-masuk {
   animation: stageMasuk 0.7s cubic-bezier(0.2, 1.4, 0.4, 1);
 }

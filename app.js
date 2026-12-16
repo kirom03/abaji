@@ -435,6 +435,129 @@ const KHODAM_VISUALS = {
         <path d="M84 78 C84 102, 102 108, 106 96" fill="none" stroke="#1b1340" stroke-width="9"/>
         <path d="M84 78 C84 102, 102 108, 106 96" fill="none" stroke="#b8c0eb" stroke-width="4"/>
       </g>`
+  },
+  "Tuyul Kecil Rajin Nabung": {
+    bg: "linear-gradient(135deg,#fff3cc,#ffe2ed)",
+    aura: "#ffd23f",
+    tag: "Hemat Pangkal Sakti",
+    svg: `
+      <g stroke="#1b1340" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+        <ellipse cx="56" cy="70" rx="10" ry="14" fill="#ffd9a0"/><ellipse cx="124" cy="70" rx="10" ry="14" fill="#ffd9a0"/>
+        <circle cx="90" cy="78" r="33" fill="#ffd9a0"/>
+        <path d="M78 60 Q90 52 102 60" fill="none" stroke="#c98a3a" stroke-width="3"/>
+        <circle cx="79" cy="76" r="4.5" fill="#1b1340"/><circle cx="101" cy="76" r="4.5" fill="#1b1340"/>
+        <path d="M80 88 Q90 97 100 88" fill="none"/>
+        <rect x="74" y="102" width="32" height="22" rx="4" fill="#ff9f43"/>
+        <rect x="80" y="96" width="20" height="8" rx="2" fill="#ffd23f"/>
+        <text x="90" y="118" text-anchor="middle" font-size="11" fill="#1b1340" stroke="none" font-weight="800">Rp</text>
+      </g>`
+  },
+  "Kecoa Terbang Garang": {
+    bg: "linear-gradient(135deg,#e6e1ff,#ffe0ec)",
+    aura: "#6a3df0",
+    tag: "Tak Terkalahkan di Dapur",
+    svg: `
+      <g stroke="#1b1340" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+        <ellipse cx="56" cy="58" rx="20" ry="11" transform="rotate(-18 56 58)" fill="#c6b8ff" opacity="0.85"/>
+        <ellipse cx="124" cy="58" rx="20" ry="11" transform="rotate(18 124 58)" fill="#c6b8ff" opacity="0.85"/>
+        <ellipse cx="90" cy="82" rx="30" ry="26" fill="#6a3df0"/>
+        <circle cx="80" cy="74" r="4.5" fill="#fff"/><circle cx="100" cy="74" r="4.5" fill="#fff"/>
+        <circle cx="80" cy="74" r="2" fill="#1b1340" stroke="none"/><circle cx="100" cy="74" r="2" fill="#1b1340" stroke="none"/>
+        <path d="M76 58 Q70 44 60 42 M104 58 Q110 44 120 42" fill="none" stroke="#1b1340" stroke-width="2.6"/>
+        <path d="M78 95 Q90 102 102 95" fill="none"/>
+        <path d="M66 100 L54 112 M90 108 L90 120 M114 100 L126 112" stroke="#1b1340" stroke-width="3"/>
+      </g>`
+  },
+  "Capung Neon Kilat": {
+    bg: "linear-gradient(135deg,#d9f6ff,#e6e1ff)",
+    aura: "#4cc9ff",
+    tag: "Kilatan Penari Angin",
+    svg: `
+      <g stroke="#1b1340" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+        <ellipse cx="46" cy="60" rx="30" ry="10" transform="rotate(-12 46 60)" fill="#bdf2ff" opacity="0.8"/>
+        <ellipse cx="134" cy="60" rx="30" ry="10" transform="rotate(12 134 60)" fill="#bdf2ff" opacity="0.8"/>
+        <ellipse cx="46" cy="92" rx="26" ry="9" transform="rotate(12 46 92)" fill="#bdf2ff" opacity="0.6"/>
+        <ellipse cx="134" cy="92" rx="26" ry="9" transform="rotate(-12 134 92)" fill="#bdf2ff" opacity="0.6"/>
+        <rect x="82" y="46" width="16" height="62" rx="8" fill="#4cc9ff"/>
+        <circle cx="90" cy="46" r="18" fill="#3ddbb0"/>
+        <circle cx="82" cy="42" r="4.5" fill="#fff"/><circle cx="98" cy="42" r="4.5" fill="#fff"/>
+        <circle cx="82" cy="42" r="2" fill="#1b1340" stroke="none"/><circle cx="98" cy="42" r="2" fill="#1b1340" stroke="none"/>
+        <path d="M84 52 Q90 57 96 52" fill="none"/>
+      </g>`
+  },
+  "Bebek Betawi Jagoan": {
+    bg: "linear-gradient(135deg,#fff8cc,#e6fff2)",
+    aura: "#ffd23f",
+    tag: "Kwek Kwek Pemberani",
+    svg: `
+      <g stroke="#1b1340" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+        <ellipse cx="90" cy="92" rx="38" ry="26" fill="#fff6cc"/>
+        <circle cx="90" cy="58" r="27" fill="#ffeeb0"/>
+        <circle cx="80" cy="54" r="4.5" fill="#1b1340"/><circle cx="100" cy="54" r="4.5" fill="#1b1340"/>
+        <path d="M82 65 L98 65 L90 73 Z" fill="#ff9f43"/>
+        <path d="M58 44 L44 34 M122 44 L136 34" stroke="#ff5fa2" stroke-width="4"/>
+        <path d="M60 86 Q90 100 120 86" fill="none" stroke="#ffd23f" stroke-width="3"/>
+      </g>`
+  },
+  "Kadal Gurun Santuy": {
+    bg: "linear-gradient(135deg,#ffe9cc,#fff6e0)",
+    aura: "#ff9f43",
+    tag: "Woles Tapi Waspada",
+    svg: `
+      <g stroke="#1b1340" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M44 96 Q40 78 58 70 Q56 60 66 58" fill="none" stroke="#c9985a" stroke-width="8"/>
+        <ellipse cx="90" cy="80" rx="36" ry="24" fill="#d9a96b"/>
+        <circle cx="76" cy="70" r="7" fill="#fff"/><circle cx="104" cy="70" r="7" fill="#fff"/>
+        <circle cx="76" cy="70" r="3" fill="#1b1340" stroke="none"/><circle cx="104" cy="70" r="3" fill="#1b1340" stroke="none"/>
+        <path d="M80 92 Q90 97 100 92" fill="none"/>
+        <path d="M66 62 L70 54 M114 62 L110 54" stroke="#1b1340" stroke-width="3"/>
+      </g>`
+  },
+  "Tukang Bubur Gaib": {
+    bg: "linear-gradient(135deg,#fff2cc,#ffe0ec)",
+    aura: "#ffd23f",
+    tag: "Lezat Menembus Dimensi",
+    svg: `
+      <g stroke="#1b1340" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M60 50 Q90 30 120 50 L124 60 H56 Z" fill="#f7f5ff"/>
+        <ellipse cx="90" cy="86" rx="33" ry="29" fill="#f7f5ff"/>
+        <circle cx="79" cy="82" r="4.5" fill="#1b1340"/><circle cx="101" cy="82" r="4.5" fill="#1b1340"/>
+        <path d="M82 94 Q90 100 98 94" fill="none"/>
+        <ellipse cx="90" cy="118" rx="26" ry="8" fill="#ff9f43"/>
+        <ellipse cx="90" cy="114" rx="20" ry="5" fill="#fff6cc"/>
+        <path d="M72 108 Q76 100 70 96 M108 108 Q104 100 110 96" fill="none" stroke="#c9c9c9" stroke-width="2.4" opacity="0.8"/>
+      </g>`
+  },
+  "Semut Merah Overpower": {
+    bg: "linear-gradient(135deg,#ffe2e2,#fff3cc)",
+    aura: "#ff5fa2",
+    tag: "Kecil Tapi Kuat Sekali",
+    svg: `
+      <g stroke="#1b1340" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="90" cy="100" r="20" fill="#c0392b"/>
+        <circle cx="90" cy="70" r="24" fill="#e74c3c"/>
+        <circle cx="90" cy="46" r="15" fill="#e74c3c"/>
+        <circle cx="83" cy="44" r="4" fill="#fff"/><circle cx="97" cy="44" r="4" fill="#fff"/>
+        <circle cx="83" cy="44" r="1.8" fill="#1b1340" stroke="none"/><circle cx="97" cy="44" r="1.8" fill="#1b1340" stroke="none"/>
+        <path d="M80 54 Q90 59 100 54" fill="none"/>
+        <path d="M82 34 L74 24 M98 34 L106 24" stroke="#1b1340" stroke-width="3"/>
+        <path d="M68 68 L50 60 M112 68 L130 60 M66 96 L46 100 M114 96 L134 100" stroke="#1b1340" stroke-width="3"/>
+      </g>`
+  },
+  "Cicak Dinding Pendiam": {
+    bg: "linear-gradient(135deg,#e2fff6,#eef2ff)",
+    aura: "#3ddbb0",
+    tag: "Diam-Diam Menghitung",
+    svg: `
+      <g stroke="#1b1340" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M46 100 Q60 108 74 100" fill="none" stroke="#9fe8d2" stroke-width="7"/>
+        <path d="M134 100 Q120 108 106 100" fill="none" stroke="#9fe8d2" stroke-width="7"/>
+        <ellipse cx="90" cy="84" rx="32" ry="22" fill="#9fe8d2"/>
+        <circle cx="78" cy="76" r="7" fill="#fff"/><circle cx="102" cy="76" r="7" fill="#fff"/>
+        <circle cx="78" cy="76" r="3" fill="#1b1340" stroke="none"/><circle cx="102" cy="76" r="3" fill="#1b1340" stroke="none"/>
+        <path d="M82 94 Q90 98 98 94" fill="none"/>
+        <path d="M90 62 L140 46" stroke="#9fe8d2" stroke-width="6"/>
+      </g>`
   }
 };
 
@@ -558,16 +681,32 @@ function renderWetonWheelSvg(w) {
           <span class="badge badge-neptu mt-1">Total Bobot ${w.neptu} / 18</span>
         </div>
       </div>
+      <div class="d-flex justify-content-center gap-2 flex-wrap mt-2">
+        ${["Legi", "Pahing", "Pon", "Wage", "Kliwon"].map(p => {
+      const aktif = p === w.pasaran;
+      return `<span class="tap-hint${aktif ? " pasaran-aktif" : ""}" style="opacity:${aktif ? 1 : 0.45}">${aktif ? "🌕" : "🌑"} ${p}</span>`;
+    }).join("")}
+      </div>
     </div>`;
 }
 
+const PALET_AVATAR = ["#ff5fa2", "#6a3df0", "#3ddbb0", "#4cc9ff", "#ffd23f", "#ff9f43"];
+function avatarMini(nama, sisi) {
+  const warna = PALET_AVATAR[hash(nama) % PALET_AVATAR.length];
+  const huruf = esc((nama.trim()[0] || "?").toUpperCase());
+  return `
+    <div class="avatar-mini spirit-float" style="background:${warna};animation-delay:${sisi === "kanan" ? ".4s" : "0s"}">
+      ${huruf}
+    </div>`;
+}
 function renderBondGaugeSvg(n1, n2, persen, labelJodoh) {
   const circ = 2 * Math.PI * 44;
   return `
     <div class="visual-stage stage-masuk mb-3" style="background:linear-gradient(135deg,#ffe5f1,#e6f6ff)" onclick="roarStage(this, event)">
       <div class="holo-sheen"></div>
-      <div class="d-flex align-items-center justify-content-around gap-3 flex-wrap">
-        <svg viewBox="0 0 120 120" width="112" height="112" aria-hidden="true">
+      <div class="d-flex align-items-center justify-content-around gap-2 flex-wrap">
+        ${avatarMini(n1, "kiri")}
+        <svg viewBox="0 0 120 120" width="106" height="106" aria-hidden="true">
           <g class="aura-ring-cw">
             <circle cx="60" cy="60" r="54" fill="none" stroke="#ff5fa2" stroke-width="2.5" stroke-dasharray="7 6" opacity="0.6"/>
           </g>
@@ -580,11 +719,13 @@ function renderBondGaugeSvg(n1, n2, persen, labelJodoh) {
           <text x="60" y="57" text-anchor="middle" font-size="19" font-weight="800" fill="#1b1340" class="judul" id="persenTxt">0%</text>
           <text x="60" y="75" text-anchor="middle" font-size="10.5" font-weight="800" fill="#6a3df0">${esc(labelJodoh)}</text>
         </svg>
-        <div class="text-center flex-grow-1" style="min-width:190px">
-          <div class="tap-hint mb-1">💘 Resonansi Dua Weton</div>
-          <div class="fs-5 fw-bold mb-2">${n1} 💞 ${n2}</div>
-          <div class="bar mx-auto" style="max-width:290px"><div id="barIsi"></div></div>
-        </div>
+        <div class="hati-denyut">💗</div>
+        ${avatarMini(n2, "kanan")}
+      </div>
+      <div class="text-center mt-2">
+        <div class="tap-hint mb-1">💘 Resonansi Dua Weton</div>
+        <div class="fs-5 fw-bold mb-2">${n1} 💞 ${n2}</div>
+        <div class="bar mx-auto" style="max-width:290px"><div id="barIsi"></div></div>
       </div>
     </div>`;
 }
@@ -692,7 +833,10 @@ const KHODAM_LOKAL = [
   "Macan Putih", "Naga Samudra", "Kucing Oren Bijak", "Garuda Emas",
   "Harimau Loreng", "Kuntilanak Jadul", "Elang Hitam", "Nasi Goreng Sakti",
   "Kuda Lumping", "Burung Hantu Malam", "Singa Padang Pasir", "Ular Kobra Cahaya",
-  "Kerbau Bule", "Panda Kungfu", "Ayam Jago Merah", "Gajah Mada Kecil"
+  "Kerbau Bule", "Panda Kungfu", "Ayam Jago Merah", "Gajah Mada Kecil",
+  "Tuyul Kecil Rajin Nabung", "Kecoa Terbang Garang", "Capung Neon Kilat",
+  "Bebek Betawi Jagoan", "Kadal Gurun Santuy", "Tukang Bubur Gaib",
+  "Semut Merah Overpower", "Cicak Dinding Pendiam"
 ];
 
 function hash(s) {
@@ -710,6 +854,8 @@ async function cekKhodam(e) {
     "Membuka mata batin...",
     "Memanggil penunggu namamu...",
     "Mengintip alam gaib...",
+    "Eh kayaknya ada yang nyahut...",
+    "Jangan kedip, hampir muncul...",
     "Hampir ketemu..."
   ];
   let i = 0;

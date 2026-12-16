@@ -792,6 +792,62 @@ label {
   transform: translate(-50%, 0);
 }
 
+/* Kunci / Blur (fitur minta-izin ke panel admin) */
+.area-terkunci {
+  position: relative;
+  border-radius: 1.2rem;
+  overflow: hidden;
+}
+
+.konten-terkunci {
+  filter: blur(10px) saturate(1.3);
+  user-select: none;
+  pointer-events: none;
+  transition: filter 0.5s ease;
+}
+
+.area-terkunci.terbuka .konten-terkunci {
+  filter: none;
+  user-select: auto;
+  pointer-events: auto;
+}
+
+.kunci-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(1px);
+}
+
+.area-terkunci.terbuka .kunci-overlay {
+  display: none;
+}
+
+.kunci-kartu {
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 1.2rem;
+  box-shadow: 5px 5px 0 var(--ink);
+  padding: 0.9rem 1.1rem;
+  text-align: center;
+  max-width: 260px;
+}
+
+.kunci-ikon {
+  font-size: 2.2rem;
+  animation: goyang 2.2s ease-in-out infinite;
+}
+
+.btn-emas:disabled {
+  opacity: 0.7;
+  cursor: default;
+  transform: none !important;
+  box-shadow: 5px 5px 0 var(--ink) !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   *,

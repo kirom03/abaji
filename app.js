@@ -59,6 +59,73 @@ const SFX = (() => {
 
 function toggleSound() { SFX.toggle(); }
 
+/* ---------- Kunci blur & permintaan izin (terhubung ke panel admin) ---------- */
+let fbReady = false, fbDb = null;
+try {
+  if (window.firebase && typeof firebaseConfig !== "undefined" && firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("GANTI_")) {
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    fbDb = firebase.database();
+    fbReady = true;
+  } else {
+    console.warn("Abaji: firebase-config.js belum diisi, fitur minta-izin dinonaktifkan.");
+  }
+} catch (err) {
+  console.warn("Abaji: Firebase gagal diinisialisasi", err);
+}
+
+function buatId() {
+  return (crypto.randomUUID ? crypto.randomUUID() : "id-" + Date.now() + "-" + Math.random().toString(16).slice(2));
+}
+
+function kunciHtml(id, type, nama, innerHtml) {
+  return `<div class="area-terkunci" id="area-${id}">
+    <div class="konten-terkunci">${innerHtml}</div>
+    <div class="kunci-overlay" id="ov-${id}">
+      <div class="kunci-kartu">
+        <div class="kunci-ikon mb-1">🔒</div>
+        <p class="small fw-bold mb-2">Detail ini dikunci pemilik</p>
+        <button type="button" class="btn btn-emas btn-sm" id="btn-${id}" onclick='mintaBuka("${id}","${type}",${JSON.stringify(nama)})'>🔓 Minta Izin Buka</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function mintaBuka(id, type, nama) {
+  const btn = document.getElementById("btn-" + id);
+  if (!fbReady) { toast("Fitur minta-izin belum aktif di situs ini."); return; }
+  if (!btn) return;
+  SFX.tick();
+  btn.disabled = true; btn.textContent = "Mengirim permintaan...";
+  fbDb.ref("requests/" + id).set({ nama: nama || "Tanpa nama", type, waktu: Date.now(), status: "pending" })
+    .then(() => {
+      btn.textContent = "⏳ Menunggu persetujuan...";
+      fbDb.ref("requests/" + id + "/status").on("value", snap => {
+        const st = snap.val();
+        if (st === "disetujui") { bukaKunci(id); fbDb.ref("requests/" + id + "/status").off(); }
+        else if (st === "ditolak") {
+          btn.disabled = false; btn.textContent = "🔓 Minta Izin Buka";
+          toast("Permintaan ditolak pemilik 😢");
+          fbDb.ref("requests/" + id + "/status").off();
+        }
+      });
+    })
+    .catch(err => {
+      console.error(err);
+      btn.disabled = false; btn.textContent = "🔓 Minta Izin Buka";
+      toast("Gagal mengirim, coba lagi");
+    });
+}
+
+function bukaKunci(id) {
+  const area = document.getElementById("area-" + id);
+  if (!area) return;
+  area.classList.add("terbuka");
+  SFX.reveal();
+  toast("Disetujui pemilik! Blur dibuka 🎉");
+  confetti();
+  bindHoloStages();
+}
+
 /* ---------- Navigasi & Modal ---------- */
 function buka(id) {
   SFX.pop();
@@ -558,16 +625,18 @@ function cekWeton(e) {
   SFX.reveal();
   const nama = esc(document.getElementById("wNama").value.trim());
   const w = hitungWeton(document.getElementById("wTgl").value);
-  popup(
-    "Weton " + nama,
-    `
+  const id = buatId();
+  const terkunci = `
       ${renderWetonWheelSvg(w)}
       <div class="row g-2 text-center mb-3">
         <div class="col-6"><div class="kotak"><small>${w.hari}</small><div class="fs-4 fw-bold">${w.nh}</div></div></div>
         <div class="col-6"><div class="kotak"><small>${w.pasaran}</small><div class="fs-4 fw-bold">${w.np}</div></div></div>
-      </div>
-      <div class="kotak"><b>Watak:</b> ${WATAK[w.neptu] || "-"}</div>`,
-    `Weton ${nama}: ${w.hari} ${w.pasaran}, neptu ${w.neptu}. ${WATAK[w.neptu] || ""}`
+      </div>`;
+  popup(
+    "Weton " + nama,
+    kunciHtml(id, "weton", nama, terkunci) + `
+      <div class="kotak mt-2"><b>Watak:</b> ${WATAK[w.neptu] || "-"}</div>`,
+    `Weton ${nama}: ${WATAK[w.neptu] || "-"} (hari, pasaran & neptu terkunci, minta izin untuk melihat).`
   );
   return false;
 }
@@ -618,9 +687,8 @@ async function cekKhodam(e) {
   );
 
   SFX.reveal();
-  popup(
-    "Khodam " + nama,
-    `
+  const id = buatId();
+  const terkunci = `
       <div class="mb-3">${getKhodamStageHtml(khodam)}</div>
       <div class="text-center mb-3">
         <p class="mb-1 small fw-bold text-secondary">Khodam yang menyertai ${esc(nama)}:</p>
@@ -643,12 +711,15 @@ async function cekKhodam(e) {
         <div class="col-12 col-sm-5">
           ${renderKhodamRadarSvg(st[0][1], st[1][1], st[2][1])}
         </div>
-      </div>
+      </div>`;
+  popup(
+    "Khodam " + nama,
+    kunciHtml(id, "khodam", nama, terkunci) + `
       <div class="text-center mt-3">
         <button class="btn btn-outline-light" onclick="modal.hide();document.getElementById('kNama').select()">🔁 Cek nama lain</button>
       </div>
       <p class="small mt-2 mb-0 text-center text-secondary">Hanya untuk hiburan.</p>`,
-    `Khodam ${nama}: ${khodam} (Kesaktian ${st[0][1]}%, Kharisma ${st[1][1]}%, Hoki ${st[2][1]}%)`
+    `Khodam ${nama}: penjelasan terkunci. Minta izin pemilik untuk membukanya.`
   );
 
   setTimeout(() => {
@@ -692,18 +763,20 @@ function cekPasangan(e) {
   const [nama, arti, skor] = JODOH[sisa];
   const [mod, ketAnak] = faktorAnak(a1, a2);
   const persen = Math.max(5, Math.min(100, skor + mod));
-
-  popup(
-    "Kecocokan Pasangan",
-    `
+  const id = buatId();
+  const terkunci = `
       ${renderBondGaugeSvg(n1, n2, persen, nama)}
       <div class="row g-2 text-center mb-3">
         <div class="col-6"><div class="kotak"><small>${n1}</small><div class="fw-bold">${w1.hari} ${w1.pasaran}</div><small>Neptu ${w1.neptu}</small></div></div>
         <div class="col-6"><div class="kotak"><small>${n2}</small><div class="fw-bold">${w2.hari} ${w2.pasaran}</div><small>Neptu ${w2.neptu}</small></div></div>
       </div>
-      <div class="kotak mb-2"><b>${w1.neptu} + ${w2.neptu} = ${total}</b> → sisa bagi 9: <b>${nama}</b><br>${arti}</div>
+      <div class="kotak"><b>${w1.neptu} + ${w2.neptu} = ${total}</b> → sisa bagi 9: <b>${nama}</b></div>`;
+  popup(
+    "Kecocokan Pasangan",
+    kunciHtml(id, "jodoh", n1 + " & " + n2, terkunci) + `
+      <div class="kotak mt-2 mb-2">${arti}</div>
       <div class="kotak"><b>Anak ke-${a1} &amp; ke-${a2}:</b> ${ketAnak}</div>`,
-    `${n1} & ${n2}: kecocokan ${persen}% (${nama}). ${arti}`
+    `${n1} & ${n2}: ${arti} (persentase & kategori jodoh terkunci, minta izin untuk melihat).`
   );
 
   setTimeout(() => {

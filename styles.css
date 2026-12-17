@@ -520,6 +520,30 @@ label {
   will-change: transform;
 }
 
+.visual-stage::before {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -60%;
+  width: 40%;
+  height: 220%;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%);
+  transform: rotate(8deg);
+  animation: sapuanOtomatis 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes sapuanOtomatis {
+  0% {
+    left: -60%;
+  }
+
+  30%,
+  100% {
+    left: 130%;
+  }
+}
+
 .visual-stage .holo-sheen {
   position: absolute;
   inset: 0;
@@ -660,6 +684,118 @@ label {
   }
 }
 
+.ritual-3d-wrap {
+  position: relative;
+  width: 165px;
+  height: 138px;
+  margin: 0 auto;
+}
+
+.ritual-rings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.orb3d-scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 480px;
+}
+
+.orb3d {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  transform-style: preserve-3d;
+  animation: putarOrb 2.4s linear infinite, naikTurunOrb 1.8s ease-in-out infinite;
+}
+
+@keyframes putarOrb {
+  from {
+    transform: rotateY(0deg) rotateX(10deg);
+  }
+
+  to {
+    transform: rotateY(360deg) rotateX(10deg);
+  }
+}
+
+@keyframes naikTurunOrb {
+
+  0%,
+  100% {
+    margin-top: 0;
+  }
+
+  50% {
+    margin-top: -6px;
+  }
+}
+
+.orb3d-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.1rem;
+  backface-visibility: hidden;
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #d9c9ff 24%, #6a3df0 70%, #2d1766 100%);
+  border: 3px solid var(--ink);
+  box-shadow: inset -9px -11px 18px rgba(0, 0, 0, 0.35), inset 6px 8px 14px rgba(255, 255, 255, 0.45);
+}
+
+.orb3d-back {
+  transform: rotateY(180deg);
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #ffe6c9 24%, #ff9f43 70%, #a85a16 100%);
+}
+
+.orb3d-shine {
+  position: absolute;
+  top: 9%;
+  left: 20%;
+  width: 28%;
+  height: 20%;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  filter: blur(2px);
+  pointer-events: none;
+  transform: translateZ(1px);
+}
+
+.orb3d-bayang {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 54px;
+  height: 12px;
+  background: rgba(27, 19, 64, 0.28);
+  border-radius: 50%;
+  transform: translateX(-50%);
+  animation: bayangDenyut 1.8s ease-in-out infinite;
+  filter: blur(1.5px);
+}
+
+@keyframes bayangDenyut {
+
+  0%,
+  100% {
+    transform: translateX(-50%) scale(1);
+    opacity: 0.5;
+  }
+
+  50% {
+    transform: translateX(-50%) scale(0.78);
+    opacity: 0.3;
+  }
+}
+
 .orbit-rune {
   animation: orbitRune 3.6s linear infinite;
   transform-origin: 90px 75px;
@@ -725,6 +861,31 @@ label {
   justify-content: center;
   box-shadow: 2px 2px 0 var(--ink);
   flex-shrink: 0;
+}
+
+.glow-skor {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, #ff5fa2 0%, #ffd23f 55%, rgba(255, 255, 255, 0) 75%);
+  border-radius: 50%;
+  filter: blur(14px);
+  animation: denyutGlowSkor 2.4s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes denyutGlowSkor {
+
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  50% {
+    transform: translate(-50%, -50%) scale(1.08);
+  }
 }
 
 .hati-denyut {

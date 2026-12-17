@@ -30,17 +30,74 @@ const SFX = (() => {
     osc.start(t);
     osc.stop(t + dur + 0.02);
   }
+  // ---- Backsound ambient (disintesis sendiri, bukan file musik berhak cipta) ----
+  let bgm = null; // {master, filter, oscs:[{o,g}], lfo}
+  function mulaiBgm() {
+    if (bgm || !enabled) return;
+    const c = getCtx();
+    if (!c) return;
+    const master = c.createGain();
+    master.gain.setValueAtTime(0.0001, c.currentTime);
+    master.gain.exponentialRampToValueAtTime(0.055, c.currentTime + 2.5);
+    master.connect(c.destination);
+    const filter = c.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 900;
+    filter.Q.value = 0.7;
+    filter.connect(master);
+    // akor mistis lembut: C3, G3, Eb4 (sedikit minor, syahdu tapi tidak sedih)
+    const nada = [130.81, 196.0, 311.13];
+    const oscs = nada.map((f, i) => {
+      const o = c.createOscillator();
+      o.type = i === 1 ? "triangle" : "sine";
+      o.frequency.value = f;
+      o.detune.value = (i - 1) * 4;
+      const g = c.createGain();
+      g.gain.value = i === 0 ? 0.6 : 0.35;
+      o.connect(g);
+      g.connect(filter);
+      o.start();
+      return { o, g };
+    });
+    // LFO lambat bikin filter "bernapas", biar tidak monoton/datar
+    const lfo = c.createOscillator();
+    lfo.frequency.value = 0.06;
+    const lfoGain = c.createGain();
+    lfoGain.gain.value = 260;
+    lfo.connect(lfoGain);
+    lfoGain.connect(filter.frequency);
+    lfo.start();
+    bgm = { master, filter, oscs, lfo };
+  }
+  function hentikanBgm() {
+    if (!bgm) return;
+    try {
+      const c = getCtx();
+      const t = c ? c.currentTime : 0;
+      bgm.master.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+      setTimeout(() => {
+        try {
+          bgm.oscs.forEach(({ o }) => o.stop());
+          bgm.lfo.stop();
+        } catch (e) { /* abaikan */ }
+      }, 700);
+    } catch (e) { /* abaikan */ }
+    bgm = null;
+  }
+
   return {
     isEnabled: () => enabled,
     toggle() {
       enabled = !enabled;
       const btn = document.getElementById("btnSound");
       if (btn) {
-        btn.textContent = enabled ? "🔊 SFX" : "🔇 Mute";
+        btn.textContent = enabled ? "🔊 Suara" : "🔇 Mute";
         btn.classList.toggle("muted", !enabled);
       }
-      if (enabled) this.pop();
+      if (enabled) { this.pop(); mulaiBgm(); }
+      else { hentikanBgm(); }
     },
+    mulaiBgmSekaliJalan() { if (enabled) mulaiBgm(); },
     pop() { tone(520, 0.09, "triangle", 0, 0.07); tone(760, 0.08, "sine", 0.04, 0.05); },
     tick() { tone(660, 0.05, "sine", 0, 0.05); },
     summon() {
@@ -58,6 +115,22 @@ const SFX = (() => {
 })();
 
 function toggleSound() { SFX.toggle(); }
+
+// Browser memblokir audio sebelum ada interaksi apa pun dari pengguna —
+// jadi backsound baru benar-benar mulai begitu orang menyentuh/klik apa saja
+// di halaman untuk pertama kali (sekali saja).
+(function () {
+  let sudahJalan = false;
+  function mulai() {
+    if (sudahJalan) return;
+    sudahJalan = true;
+    SFX.mulaiBgmSekaliJalan();
+    window.removeEventListener("pointerdown", mulai);
+    window.removeEventListener("keydown", mulai);
+  }
+  window.addEventListener("pointerdown", mulai, { once: true });
+  window.addEventListener("keydown", mulai, { once: true });
+})();
 
 /* ---------- Kunci blur & permintaan izin (terhubung ke panel admin) ---------- */
 let fbReady = false, fbDb = null;
@@ -593,27 +666,28 @@ function getKhodamStageHtml(khodamName) {
 function renderSummonRitualHtml(initialMsg) {
   return `
     <div class="ritual-stage">
-      <svg viewBox="0 0 180 150" width="165" height="138" aria-hidden="true">
-        <g class="aura-ring-cw">
-          <circle cx="90" cy="75" r="60" fill="none" stroke="#6a3df0" stroke-width="4" stroke-dasharray="12 8"/>
-          <circle cx="90" cy="15" r="5" fill="#ffd23f" stroke="#1b1340" stroke-width="2"/>
-          <circle cx="90" cy="135" r="5" fill="#ff5fa2" stroke="#1b1340" stroke-width="2"/>
-        </g>
-        <g class="aura-ring-ccw">
-          <circle cx="90" cy="75" r="44" fill="none" stroke="#ff5fa2" stroke-width="3" stroke-dasharray="6 8"/>
-        </g>
-        <g class="orbit-rune">
-          <text x="90" y="24" text-anchor="middle" font-size="13">✨</text>
-        </g>
-        <g class="orbit-rune">
-          <text x="150" y="100" text-anchor="middle" font-size="13">🪄</text>
-        </g>
-        <g class="spirit-float">
-          <circle cx="90" cy="75" r="30" fill="#4cc9ff" stroke="#1b1340" stroke-width="4"/>
-          <ellipse cx="80" cy="64" rx="8" ry="4.5" transform="rotate(-25 80 64)" fill="#ffffff" opacity="0.85"/>
-          <path class="spark-pulse" d="M90 58 L93 67 L102 70 L93 73 L90 82 L87 73 L78 70 L87 67 Z" fill="#ffd23f" stroke="#1b1340" stroke-width="2"/>
-        </g>
-      </svg>
+      <div class="ritual-3d-wrap">
+        <svg class="ritual-rings" viewBox="0 0 180 150" aria-hidden="true">
+          <g class="aura-ring-cw">
+            <circle cx="90" cy="75" r="66" fill="none" stroke="#6a3df0" stroke-width="4" stroke-dasharray="12 8"/>
+            <circle cx="90" cy="9" r="5" fill="#ffd23f" stroke="#1b1340" stroke-width="2"/>
+            <circle cx="90" cy="141" r="5" fill="#ff5fa2" stroke="#1b1340" stroke-width="2"/>
+          </g>
+          <g class="aura-ring-ccw">
+            <circle cx="90" cy="75" r="50" fill="none" stroke="#ff5fa2" stroke-width="3" stroke-dasharray="6 8"/>
+          </g>
+          <g class="orbit-rune"><text x="90" y="18" text-anchor="middle" font-size="13">✨</text></g>
+          <g class="orbit-rune"><text x="156" y="100" text-anchor="middle" font-size="13">🪄</text></g>
+        </svg>
+        <div class="orb3d-scene">
+          <div class="orb3d">
+            <div class="orb3d-face orb3d-front">👻</div>
+            <div class="orb3d-face orb3d-back">✨</div>
+            <div class="orb3d-shine"></div>
+          </div>
+          <div class="orb3d-bayang"></div>
+        </div>
+      </div>
       <p class="fs-5 fw-bold mt-2 mb-0 text-center pesan-masuk" id="loadMsg">${esc(initialMsg)}</p>
       <div class="ritual-bar"><div class="ritual-bar-fill"></div></div>
     </div>`;
@@ -661,6 +735,11 @@ function renderWetonWheelSvg(w) {
         <svg viewBox="0 0 140 140" width="122" height="122" aria-hidden="true">
           <g class="aura-ring-cw">
             <circle cx="70" cy="70" r="61" fill="none" stroke="#1b1340" stroke-width="2.5" stroke-dasharray="6 7" opacity="0.4"/>
+            ${Array.from({ length: 12 }, (_, i) => {
+      const a = i * 30, x1 = 70 + Math.cos(a * Math.PI / 180) * 56, y1 = 70 + Math.sin(a * Math.PI / 180) * 56;
+      const x2 = 70 + Math.cos(a * Math.PI / 180) * 61, y2 = 70 + Math.sin(a * Math.PI / 180) * 61;
+      return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#1b1340" stroke-width="1.8" opacity="0.3"/>`;
+    }).join("")}
           </g>
           <g class="spirit-float">
             ${[0, 72, 144, 216, 288].map(a => `<circle cx="${(70 + Math.cos(a * Math.PI / 180) * 61).toFixed(1)}" cy="${(70 + Math.sin(a * Math.PI / 180) * 61).toFixed(1)}" r="2.6" fill="#ffd23f" stroke="#1b1340" stroke-width="1.5"/>`).join("")}
@@ -701,10 +780,13 @@ function avatarMini(nama, sisi) {
 }
 function renderBondGaugeSvg(n1, n2, persen, labelJodoh) {
   const circ = 2 * Math.PI * 44;
+  const glowOpacity = (0.15 + (persen / 100) * 0.55).toFixed(2);
+  const glowSize = (60 + persen * 0.5).toFixed(0);
   return `
     <div class="visual-stage stage-masuk mb-3" style="background:linear-gradient(135deg,#ffe5f1,#e6f6ff)" onclick="roarStage(this, event)">
       <div class="holo-sheen"></div>
-      <div class="d-flex align-items-center justify-content-around gap-2 flex-wrap">
+      <div class="glow-skor" style="width:${glowSize}%;height:${glowSize}%;opacity:${glowOpacity}"></div>
+      <div class="d-flex align-items-center justify-content-around gap-2 flex-wrap" style="position:relative;z-index:1">
         ${avatarMini(n1, "kiri")}
         <svg viewBox="0 0 120 120" width="106" height="106" aria-hidden="true">
           <g class="aura-ring-cw">

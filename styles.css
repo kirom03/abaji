@@ -905,6 +905,70 @@ label {
   }
 }
 
+/* Avatar 3D untuk hasil Khodam: kartu karakter diberi perspektif + goyang
+   kepala halus (bobblehead) biar terasa seperti figur 3D yang hidup,
+   bukan cuma gambar datar. */
+.khodam-avatar-3d {
+  position: relative;
+  perspective: 620px;
+  display: flex;
+  justify-content: center;
+}
+
+.khodam-avatar-spin3d {
+  transform-style: preserve-3d;
+  transform-origin: 50% 85%;
+  animation: goyangAvatar3d 4.4s ease-in-out infinite;
+  filter: drop-shadow(0 10px 10px rgba(27, 19, 64, 0.28));
+}
+
+@keyframes goyangAvatar3d {
+
+  0%,
+  100% {
+    transform: rotateY(-13deg) rotateX(2deg);
+  }
+
+  50% {
+    transform: rotateY(13deg) rotateX(-2deg);
+  }
+}
+
+.khodam-avatar-bayang {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 92px;
+  height: 16px;
+  background: rgba(27, 19, 64, 0.22);
+  border-radius: 50%;
+  transform: translateX(-50%);
+  filter: blur(3px);
+  animation: bayangAvatarDenyut 4.4s ease-in-out infinite;
+}
+
+@keyframes bayangAvatarDenyut {
+
+  0%,
+  100% {
+    transform: translateX(-50%) scaleX(0.88);
+    opacity: 0.55;
+  }
+
+  50% {
+    transform: translateX(-50%) scaleX(1.08);
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .khodam-avatar-spin3d,
+  .khodam-avatar-bayang {
+    animation: none !important;
+  }
+}
+
 .pasaran-aktif {
   background: var(--kuning) !important;
   animation: denyutPasaran 1.6s ease-in-out infinite;

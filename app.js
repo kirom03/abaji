@@ -643,23 +643,26 @@ function getKhodamStageHtml(khodamName) {
         <span class="tap-hint">✨ ${esc(vis.tag)}</span>
         <span class="tap-hint">👆 Ketuk Aura</span>
       </div>
-      <svg viewBox="0 0 180 132" width="175" height="128" class="mx-auto d-block" aria-hidden="true">
-        <g class="aura-ring-cw">
-          <circle cx="90" cy="72" r="54" fill="none" stroke="${vis.aura}" stroke-width="3.5" stroke-dasharray="10 7" opacity="0.8"/>
-        </g>
-        <g class="aura-ring-ccw">
-          <circle cx="90" cy="72" r="45" fill="none" stroke="#1b1340" stroke-width="2" stroke-dasharray="4 8" opacity="0.35"/>
-        </g>
-        <g class="spirit-float">${vis.svg}</g>
-        <g class="spark-pulse">
-          <path d="M26 36 L29 43 L36 46 L29 49 L26 56 L23 49 L16 46 L23 43 Z" fill="#ffd23f" stroke="#1b1340" stroke-width="2"/>
-          <path d="M152 34 L154 39 L159 41 L154 43 L152 48 L150 43 L145 41 L150 39 Z" fill="#ff5fa2" stroke="#1b1340" stroke-width="2"/>
-        </g>
-        <circle class="ambient-spark" cx="44" cy="90" r="2.2" fill="${vis.aura}"/>
-        <circle class="ambient-spark" cx="136" cy="92" r="2" fill="#ffd23f" style="animation-delay:.5s"/>
-        <circle class="ambient-spark" cx="90" cy="18" r="2.4" fill="#ff5fa2" style="animation-delay:1s"/>
-        <circle class="ambient-spark" cx="60" cy="30" r="1.8" fill="#4cc9ff" style="animation-delay:1.5s"/>
-      </svg>
+      <div class="khodam-avatar-3d">
+        <svg viewBox="0 0 180 132" width="175" height="128" class="mx-auto d-block khodam-avatar-spin3d" aria-hidden="true">
+          <g class="aura-ring-cw">
+            <circle cx="90" cy="72" r="54" fill="none" stroke="${vis.aura}" stroke-width="3.5" stroke-dasharray="10 7" opacity="0.8"/>
+          </g>
+          <g class="aura-ring-ccw">
+            <circle cx="90" cy="72" r="45" fill="none" stroke="#1b1340" stroke-width="2" stroke-dasharray="4 8" opacity="0.35"/>
+          </g>
+          <g class="spirit-float">${vis.svg}</g>
+          <g class="spark-pulse">
+            <path d="M26 36 L29 43 L36 46 L29 49 L26 56 L23 49 L16 46 L23 43 Z" fill="#ffd23f" stroke="#1b1340" stroke-width="2"/>
+            <path d="M152 34 L154 39 L159 41 L154 43 L152 48 L150 43 L145 41 L150 39 Z" fill="#ff5fa2" stroke="#1b1340" stroke-width="2"/>
+          </g>
+          <circle class="ambient-spark" cx="44" cy="90" r="2.2" fill="${vis.aura}"/>
+          <circle class="ambient-spark" cx="136" cy="92" r="2" fill="#ffd23f" style="animation-delay:.5s"/>
+          <circle class="ambient-spark" cx="90" cy="18" r="2.4" fill="#ff5fa2" style="animation-delay:1s"/>
+          <circle class="ambient-spark" cx="60" cy="30" r="1.8" fill="#4cc9ff" style="animation-delay:1.5s"/>
+        </svg>
+        <div class="khodam-avatar-bayang"></div>
+      </div>
     </div>`;
 }
 
